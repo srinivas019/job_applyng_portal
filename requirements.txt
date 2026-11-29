@@ -31,6 +31,7 @@ requests==2.32.3
 # ── Flask Web Dashboard ─────────────────────────────────────
 # Flask: Creates the real-time web monitoring dashboard
 flask==3.1.0
+gunicorn==23.0.0
 
 # ── Task Scheduling ─────────────────────────────────────────
 # APScheduler: Runs the agent automatically every day at 9 AM
