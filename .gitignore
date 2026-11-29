@@ -1,0 +1,61 @@
+# ============================================================
+# .gitignore - Autonomous AI Job Application Agent
+# NEVER commit secrets, databases, or virtual environments!
+# ============================================================
+
+# --- Python Virtual Environment ---
+# This folder contains all installed libraries (~500MB).
+# Anyone who clones your repo runs: python -m venv .venv
+.venv/
+venv/
+env/
+
+# --- Secret Keys and Passwords ---
+# .env holds your Gemini API key, Gmail password, etc.
+# .env.template is the SAFE version committed to GitHub.
+.env
+
+# --- SQLite Database ---
+# The database grows as the agent runs. It's machine-specific.
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+
+# --- Log Files ---
+# Logs are generated fresh on every run.
+logs/
+*.log
+
+# --- Python Bytecode Cache ---
+# Python auto-generates these. They are machine-specific.
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# --- Resume PDF ---
+# Your personal resume stays private.
+data/resumes/*.pdf
+
+# --- IDE and Editor Files ---
+.vscode/
+.idea/
+*.code-workspace
+
+# --- OS Junk Files ---
+.DS_Store        # macOS
+Thumbs.db        # Windows
+desktop.ini      # Windows
+
+# --- Build Artifacts ---
+*.egg-info/
+dist/
+build/
+*.whl
+
+# --- Jupyter Notebooks (optional) ---
+.ipynb_checkpoints/
+
+# --- Playwright Browser Downloads ---
+playwright/

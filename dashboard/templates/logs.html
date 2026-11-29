@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Live Terminal Logs{% endblock %}
+{% block page_title %}Real-Time Application Logs{% endblock %}
+
+{% block content %}
+<div class="metric-card">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-terminal text-success me-2"></i>Agent Execution Console</h6>
+            <small class="text-secondary">Streaming from <code>logs/app.log</code> · Auto-refreshes every 3s</small>
+        </div>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="autoScrollSwitch" checked>
+                <label class="form-check-label small text-secondary" for="autoScrollSwitch">Auto-Scroll</label>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="fetchLogs()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="clearTerminal()">
+                <i class="bi bi-trash3"></i> Clear View
+            </button>
+        </div>
+    </div>
+
+    <!-- Log level filter chips -->
+    <div class="d-flex gap-2 flex-wrap mb-3">
+        <button class="btn btn-sm btn-outline-secondary active" id="filterAll"    onclick="setFilter('all')">All</button>
+        <button class="btn btn-sm btn-outline-success"           id="filterInfo"   onclick="setFilter('info')">INFO</button>
+        <button class="btn btn-sm btn-outline-warning"           id="filterWarn"   onclick="setFilter('warn')">WARNING</button>
+        <button class="btn btn-sm btn-outline-danger"            id="filterError"  onclick="setFilter('error')">ERROR</button>
+    </div>
+
+    <!-- Terminal Box -->
+    <div id="terminalContainer"
+         style="background:#020617; border:1px solid #1e293b; border-radius:8px; padding:1rem;
+                font-family:'Consolas','Courier New',monospace; font-size:0.82rem;
+                height:clamp(300px, 55vh, 580px); overflow-y:auto; color:#94a3b8; line-height:1.6;">
+        <div class="text-secondary">// Waiting for agent logs...</div>
+    </div>
+
+    <!-- Footer stats -->
+    <div class="mt-2 d-flex justify-content-between text-secondary small flex-wrap gap-1">
+        <span id="logStats">0 lines loaded</span>
+        <span id="lastFetch"></span>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentFilter = 'all';
+let allLines = [];
+let refreshTimer = null;
+
+function setFilter(f) {
+    currentFilter = f;
+    ['All','Info','Warn','Error'].forEach(x => {
+        const btn = document.getElementById('filter' + x);
+        if (btn) btn.classList.toggle('active', f === x.toLowerCase() || (x === 'All' && f === 'all'));
+    });
+    renderLines();
+}
+
+function escapeHtml(t) {
+    return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function colorLine(line) {
+    const l = line.toUpperCase();
+    if (l.includes("ERROR") || line.includes("❌"))  return "#f87171";
+    if (l.includes("WARNING") || line.includes("⚠️")) return "#fbbf24";
+    if (l.includes("INFO") || line.includes("✅"))   return "#4ade80";
+    return "#cbd5e1";
+}
+
+function matchesFilter(line) {
+    if (currentFilter === 'all') return true;
+    const l = line.toUpperCase();
+    if (currentFilter === 'error') return l.includes("ERROR") || line.includes("❌");
+    if (currentFilter === 'warn')  return l.includes("WARNING") || line.includes("⚠️");
+    if (currentFilter === 'info')  return l.includes("INFO") || line.includes("✅");
+    return true;
+}
+
+function renderLines() {
+    const container = document.getElementById("terminalContainer");
+    const filtered = allLines.filter(matchesFilter);
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-secondary">// No lines match the current filter.</div>`;
+        return;
+    }
+    container.innerHTML = filtered.map(line =>
+        `<div style="color:${colorLine(line)};white-space:pre-wrap;">${escapeHtml(line)}</div>`
+    ).join('');
+    if (document.getElementById("autoScrollSwitch").checked) {
+        container.scrollTop = container.scrollHeight;
+    }
+    document.getElementById("logStats").textContent = `${filtered.length} lines shown (${allLines.length} total)`;
+}
+
+function fetchLogs() {
+    fetch('/api/logs')
+        .then(res => res.json())
+        .then(data => {
+            if (data.lines && data.lines.length > 0) {
+                allLines = data.lines;
+                renderLines();
+                document.getElementById("lastFetch").textContent =
+                    "Last updated: " + new Date().toLocaleTimeString();
+            }
+        })
+        .catch(err => console.error("Log fetch error:", err));
+}
+
+function clearTerminal() {
+    document.getElementById("terminalContainer").innerHTML =
+        '<div class="text-secondary">// View cleared. Waiting for next refresh...</div>';
+    allLines = [];
+}
+
+fetchLogs();
+refreshTimer = setInterval(fetchLogs, 3000);
+</script>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}System Overview{% endblock %}
+{% block page_title %}Operational Overview{% endblock %}
+
+{% block content %}
+
+<!-- ── KPI Cards ──────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary small fw-bold text-uppercase" style="font-size:0.7rem;">Total Discovered</span>
+                <span class="badge bg-primary-subtle text-primary rounded-pill"><i class="bi bi-search"></i></span>
+            </div>
+            <h3 class="fw-bold mb-1" id="kpiScraped">{{ totals.total_scraped or 0 }}</h3>
+            <small class="text-success"><i class="bi bi-arrow-up-short"></i> Today: +{{ today.total_scraped or 0 }}</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary small fw-bold text-uppercase" style="font-size:0.7rem;">Auto-Applied</span>
+                <span class="badge bg-success-subtle text-success rounded-pill"><i class="bi bi-send-check"></i></span>
+            </div>
+            <h3 class="fw-bold mb-1" id="kpiApplied">{{ totals.total_applied or 0 }}</h3>
+            <small class="text-secondary">Today: +{{ today.total_applied or 0 }}</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary small fw-bold text-uppercase" style="font-size:0.7rem;">Cold Emails</span>
+                <span class="badge bg-info-subtle text-info rounded-pill"><i class="bi bi-envelope-at"></i></span>
+            </div>
+            <h3 class="fw-bold mb-1" id="kpiEmailed">{{ totals.total_emailed or 0 }}</h3>
+            <small class="text-secondary">Today: +{{ today.total_emailed or 0 }}</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-secondary small fw-bold text-uppercase" style="font-size:0.7rem;">Conversion</span>
+                <span class="badge bg-warning-subtle text-warning rounded-pill"><i class="bi bi-pie-chart"></i></span>
+            </div>
+            <h3 class="fw-bold mb-1">{{ success_rate }}%</h3>
+            <small class="text-secondary">Qualified ratio</small>
+        </div>
+    </div>
+</div>
+
+<!-- ── Charts + Architecture ──────────────────────────── -->
+<div class="row g-3 mb-4">
+    <!-- 7-Day Trend Chart -->
+    <div class="col-12 col-lg-8">
+        <div class="metric-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-graph-up text-primary me-2"></i>7-Day Pipeline Activity</h6>
+                <span class="badge bg-secondary-subtle text-secondary">Past Week</span>
+            </div>
+            <div style="position:relative; height:240px;">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Node Architecture -->
+    <div class="col-12 col-lg-4">
+        <div class="metric-card h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-layers text-info me-2"></i>9-Node Agent Pipeline</h6>
+            <div class="list-group list-group-flush bg-transparent" style="font-size:0.82rem;">
+                {% set nodes = [
+                    ('load_memory',    'Active',   'success'),
+                    ('scrape (6 Portals)', 'Active', 'success'),
+                    ('filter (SHA-256)', 'Active', 'success'),
+                    ('score (Gemini 2.0)', 'Active', 'success'),
+                    ('apply (Playwright)', 'Dry-Run', 'warning'),
+                    ('email (Gmail SMTP)', 'Dry-Run', 'warning'),
+                    ('hr_drip (Queue)', 'Ready', 'info'),
+                    ('save_memory', 'Active', 'success'),
+                    ('report (HTML)', 'Active', 'success'),
+                ] %}
+                {% for name, label, color in nodes %}
+                <div class="list-group-item bg-transparent text-secondary d-flex justify-content-between py-2 border-secondary-subtle">
+                    <span>{{ loop.index }}. {{ name }}</span>
+                    <span class="badge bg-{{ color }}-subtle text-{{ color }}">{{ label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Recent Scored Opportunities ───────────────────── -->
+<div class="metric-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h6 class="fw-bold mb-0"><i class="bi bi-lightning-charge text-warning me-2"></i>Recently Scored Opportunities</h6>
+        <a href="/jobs" class="btn btn-sm btn-outline-secondary">View All ({{ totals.total_scraped or 0 }})</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom table-hover align-middle mb-0">
+            <thead>
+                <tr class="text-secondary small">
+                    <th>ROLE &amp; COMPANY</th>
+                    <th class="d-none d-md-table-cell">PORTAL</th>
+                    <th class="d-none d-sm-table-cell">LOCATION</th>
+                    <th>SCORE</th>
+                    <th>STATUS</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in recent_jobs %}
+                <tr>
+                    <td>
+                        <div class="fw-bold" style="font-size:0.9rem;">{{ job.job_title }}</div>
+                        <small class="text-secondary">{{ job.company }}</small>
+                    </td>
+                    <td class="d-none d-md-table-cell">
+                        <span class="badge bg-secondary badge-portal">{{ job.portal }}</span>
+                    </td>
+                    <td class="d-none d-sm-table-cell">
+                        <small class="text-secondary">{{ job.location or 'Remote' }}</small>
+                    </td>
+                    <td>
+                        {% if job.relevance_score %}
+                            {% if job.relevance_score >= 8.0 %}
+                                <span class="score-pill score-high">{{ job.relevance_score }}/10</span>
+                            {% elif job.relevance_score >= 6.0 %}
+                                <span class="score-pill score-med">{{ job.relevance_score }}/10</span>
+                            {% else %}
+                                <span class="score-pill score-low">{{ job.relevance_score }}/10</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-secondary small">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if job.status == 'applied' %}
+                            <span class="badge bg-success-subtle text-success">Applied</span>
+                        {% elif job.status == 'email_sent' %}
+                            <span class="badge bg-info-subtle text-info">Emailed</span>
+                        {% elif job.status == 'new' %}
+                            <span class="badge bg-primary-subtle text-primary">Qualified</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">{{ job.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if job.job_url %}
+                        <a href="/go/{{ job.id }}" target="_blank" rel="noopener noreferrer"
+                           class="btn btn-sm btn-outline-primary py-1 px-2" title="Open on {{ job.portal }}">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                        {% else %}
+                        <span class="btn btn-sm btn-outline-secondary py-1 px-2 disabled" aria-disabled="true">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-secondary">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        No job listings yet. Click <strong>Run Pipeline Now</strong> to scrape!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // ── Trend Chart ──
+    fetch('/api/trends')
+        .then(res => res.json())
+        .then(data => {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        { label: 'Scraped',      data: data.scraped,  borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)',  tension: 0.35, fill: true },
+                        { label: 'Auto-Applied', data: data.applied,  borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.1)',   tension: 0.35, fill: true },
+                        { label: 'Cold Emailed', data: data.emailed,  borderColor: '#a855f7', backgroundColor: 'rgba(168,85,247,0.1)',  tension: 0.35, fill: true },
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } } },
+                    scales: {
+                        x: { grid: { color: '#334155' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8', beginAtZero: true, precision: 0 } }
+                    }
+                }
+            });
+        })
+        .catch(err => console.error("Trend chart error:", err));
+
+    // ── KPI auto-refresh every 10s ──
+    setInterval(() => {
+        fetch('/api/metrics')
+            .then(r => r.json())
+            .then(data => {
+                if (!data.totals) return;
+                const s = document.getElementById("kpiScraped");
+                const a = document.getElementById("kpiApplied");
+                const e = document.getElementById("kpiEmailed");
+                if (s) s.innerText = data.totals.total_scraped || 0;
+                if (a) a.innerText = data.totals.total_applied || 0;
+                if (e) e.innerText = data.totals.total_emailed || 0;
+            })
+            .catch(err => console.debug("Metrics refresh:", err));
+    }, 10000);
+});
+</script>
+{% endblock %}

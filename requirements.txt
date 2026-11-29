@@ -1,0 +1,66 @@
+# ============================================================
+# requirements.txt - Autonomous AI Job Application Agent
+# Compatible versions tested together (Python 3.11)
+# Install with: pip install -r requirements.txt
+# ============================================================
+
+# ── LangGraph & LangChain (Multi-Agent Orchestration) ──────
+# LangGraph: Builds the 9-node StateGraph workflow
+langgraph==0.2.28
+# LangChain: Foundation library (prompt templates, chains)
+langchain==0.3.7
+# LangChain Google integration: Gemini Flash via LangChain
+langchain-google-genai==2.0.4
+# Core LangChain community tools and utilities
+langchain-community==0.3.7
+
+# ── Google Gemini API (LLM Scoring & Email Generation) ─────
+# Direct Gemini API SDK (used in score_node and email_node)
+google-generativeai==0.8.3
+
+# ── Web Scraping Tools ──────────────────────────────────────
+# Playwright: Controls a real browser for LinkedIn/Internshala
+playwright==1.48.0
+# BeautifulSoup4: Parses HTML pages scraped with Requests
+beautifulsoup4==4.12.3
+# lxml: Fast HTML/XML parser (used by BeautifulSoup)
+lxml==5.3.0
+# Requests: Makes HTTP calls (RemoteOK API, Internshala)
+requests==2.32.3
+
+# ── Flask Web Dashboard ─────────────────────────────────────
+# Flask: Creates the real-time web monitoring dashboard
+flask==3.1.0
+
+# ── Task Scheduling ─────────────────────────────────────────
+# APScheduler: Runs the agent automatically every day at 9 AM
+apscheduler==3.10.4
+
+# ── Data Processing ─────────────────────────────────────────
+# Pandas: Creates structured DataFrames from job listings
+pandas==2.2.3
+
+# ── Email (SMTP + IMAP) ─────────────────────────────────────
+# python-dotenv: Loads .env secrets safely at runtime
+python-dotenv==1.0.1
+
+# ── DNS MX Record Validation ───────────────────────────────
+# dnspython: Validates email domain MX records before sending
+dnspython==2.7.0
+
+# ── PDF Utilities ───────────────────────────────────────────
+# pypdf: Reads resume PDF metadata for validation
+pypdf==5.1.0
+
+# ── Database ────────────────────────────────────────────────
+# sqlite3 is part of Python's standard library — no install needed
+
+# ── Utility Libraries ───────────────────────────────────────
+# python-dateutil: Advanced date parsing (logging, scheduler)
+python-dateutil==2.9.0.post0
+# tqdm: Progress bars in CLI during scraping
+tqdm==4.67.0
+# colorlog: Coloured console log output for easier debugging
+colorlog==6.9.0
+# tabulate: Pretty-prints tables in CLI output
+tabulate==0.9.0

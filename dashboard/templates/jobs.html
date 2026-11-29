@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Job Opportunities Pipeline{% endblock %}
+{% block page_title %}Job Pipeline &amp; Scoring{% endblock %}
+
+{% block content %}
+<div class="metric-card">
+    <!-- Filter + Search row -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-3">
+        <!-- Status Filter Buttons -->
+        <div class="btn-group btn-group-sm flex-wrap" role="group">
+            <a href="/jobs?status=all" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                All ({{ jobs|length }})
+            </a>
+            <a href="/jobs?status=new" class="btn {% if status_filter == 'new' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Qualified
+            </a>
+            <a href="/jobs?status=applied" class="btn {% if status_filter == 'applied' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Applied
+            </a>
+            <a href="/jobs?status=email_sent" class="btn {% if status_filter == 'email_sent' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Emailed
+            </a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="input-group input-group-sm" style="max-width:280px;">
+            <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+            <input type="text" id="jobSearchInput" class="form-control bg-dark border-secondary text-light"
+                   placeholder="Search role or company..." onkeyup="filterTable()">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom table-hover align-middle mb-0" id="jobsTable">
+            <thead>
+                <tr class="text-secondary small">
+                    <th>#</th>
+                    <th>JOB ROLE &amp; COMPANY</th>
+                    <th class="d-none d-md-table-cell">PORTAL</th>
+                    <th class="d-none d-sm-table-cell">LOCATION</th>
+                    <th>SCORE</th>
+                    <th>STATUS</th>
+                    <th class="d-none d-lg-table-cell">DATE</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td class="text-secondary small">{{ loop.index }}</td>
+                    <td>
+                        <div class="fw-bold" style="font-size:0.9rem;">{{ job.job_title }}</div>
+                        <small class="text-secondary">{{ job.company }}</small>
+                    </td>
+                    <td class="d-none d-md-table-cell">
+                        <span class="badge bg-secondary badge-portal">{{ job.portal }}</span>
+                    </td>
+                    <td class="d-none d-sm-table-cell">
+                        <small class="text-secondary">{{ job.location or 'Remote' }}</small>
+                    </td>
+                    <td>
+                        {% if job.relevance_score %}
+                            {% if job.relevance_score >= 8.0 %}
+                                <span class="score-pill score-high">{{ job.relevance_score }}/10</span>
+                            {% elif job.relevance_score >= 6.0 %}
+                                <span class="score-pill score-med">{{ job.relevance_score }}/10</span>
+                            {% else %}
+                                <span class="score-pill score-low">{{ job.relevance_score }}/10</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-secondary small">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if job.status == 'applied' %}
+                            <span class="badge bg-success-subtle text-success">Applied</span>
+                        {% elif job.status == 'email_sent' %}
+                            <span class="badge bg-info-subtle text-info">Emailed</span>
+                        {% elif job.status == 'new' %}
+                            <span class="badge bg-primary-subtle text-primary">Qualified</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">{{ job.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="d-none d-lg-table-cell">
+                        <small class="text-secondary">{{ (job.created_at or '')[:10] }}</small>
+                    </td>
+                    <td>
+                        {% if job.job_url %}
+                        <a href="/go/{{ job.id }}" target="_blank" rel="noopener noreferrer"
+                           class="btn btn-sm btn-outline-primary py-1 px-2" title="Open on {{ job.portal }}">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                        {% else %}
+                        <span class="btn btn-sm btn-outline-secondary py-1 px-2 disabled" aria-disabled="true">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-secondary">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        No job listings match this filter.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Row count footer -->
+    {% if jobs %}
+    <div class="mt-2 text-secondary small text-end">
+        Showing <strong id="visibleCount">{{ jobs|length }}</strong> of {{ jobs|length }} records
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+    const filter = document.getElementById("jobSearchInput").value.toLowerCase();
+    const rows = document.querySelectorAll("#jobsTable tbody tr");
+    let count = 0;
+    rows.forEach(row => {
+        const cell = row.cells[1];
+        if (!cell) return;
+        const matches = cell.textContent.toLowerCase().includes(filter);
+        row.style.display = matches ? "" : "none";
+        if (matches) count++;
+    });
+    const vc = document.getElementById("visibleCount");
+    if (vc) vc.textContent = count;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Daily Executive Summary Report{% endblock %}
+{% block page_title %}Daily Executive Report{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+        <div class="metric-card p-3 p-md-4">
+
+            <!-- Email Header -->
+            <div class="d-flex justify-content-between align-items-start border-bottom border-secondary-subtle pb-3 mb-4 flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">🤖 Autonomous AI Job Application Agent</h5>
+                    <small class="text-secondary">Daily Executive Report · Generated for <strong>Mamidi Srinivas</strong></small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2">{{ run_date }}</span>
+                    <small class="text-secondary d-block mt-1" style="font-size:0.72rem;">mamidisrinivas025@gmail.com</small>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row g-3 mb-4 text-center">
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 bg-dark-subtle border border-secondary-subtle h-100">
+                        <small class="text-secondary d-block fw-semibold text-uppercase" style="font-size:0.68rem;">Scraped</small>
+                        <h4 class="fw-bold text-primary mb-0 mt-1">{{ today.total_scraped or totals.total_scraped or 0 }}</h4>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 bg-dark-subtle border border-secondary-subtle h-100">
+                        <small class="text-secondary d-block fw-semibold text-uppercase" style="font-size:0.68rem;">New Qualified</small>
+                        <h4 class="fw-bold text-success mb-0 mt-1">{{ today.total_new or 0 }}</h4>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 bg-dark-subtle border border-secondary-subtle h-100">
+                        <small class="text-secondary d-block fw-semibold text-uppercase" style="font-size:0.68rem;">Applied</small>
+                        <h4 class="fw-bold text-info mb-0 mt-1">{{ today.total_applied or totals.total_applied or 0 }}</h4>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded-3 bg-dark-subtle border border-secondary-subtle h-100">
+                        <small class="text-secondary d-block fw-semibold text-uppercase" style="font-size:0.68rem;">Cold Emailed</small>
+                        <h4 class="fw-bold text-warning mb-0 mt-1">{{ today.total_emailed or totals.total_emailed or 0 }}</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tech Stack Info -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6">
+                    <div class="p-3 rounded-3 bg-dark-subtle border border-secondary-subtle h-100">
+                        <h6 class="fw-bold mb-2 text-light"><i class="bi bi-layers text-info me-2"></i>Scrapers Active</h6>
+                        <ul class="list-unstyled text-secondary small mb-0">
+                            <li><i class="bi bi-check-circle text-success me-1"></i> RemoteOK Public API</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> Internshala (BeautifulSoup4)</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> LinkedIn Public Listings</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> Arbeitnow REST API</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> Remotive AI Category</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> Naukri (Playwright)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="p-3 rounded-3 bg-dark-subtle border border-secondary-subtle h-100">
+                        <h6 class="fw-bold mb-2 text-light"><i class="bi bi-cpu text-primary me-2"></i>AI Pipeline</h6>
+                        <ul class="list-unstyled text-secondary small mb-0">
+                            <li><i class="bi bi-check-circle text-success me-1"></i> LangGraph 9-Node StateGraph</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> Gemini 2.0 Flash Scorer</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> SHA-256 Deduplication</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> SQLite Persistent Memory</li>
+                            <li><i class="bi bi-check-circle text-success me-1"></i> Gmail SMTP Auto-Apply</li>
+                            <li><i class="bi bi-shield-check text-warning me-1"></i> DRY-RUN Safety Mode</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Narrative -->
+            <h6 class="fw-bold text-light mb-2"><i class="bi bi-file-text text-primary me-2"></i>Operational Narrative</h6>
+            <div class="p-3 rounded-3 bg-dark-subtle text-secondary small mb-4" style="line-height:1.75;">
+                Today's autonomous job hunting cycle executed across <strong>6 live portals</strong>
+                (RemoteOK API, Internshala, LinkedIn, Arbeitnow, Remotive, Naukri).
+                Listings were normalised, hashed with <strong>SHA-256</strong> for zero-duplicate guarantees,
+                and filtered against negative keyword blacklists and senior-role exclusion rules.
+                Eligible roles were evaluated by <strong>Google Gemini 2.0 Flash</strong> against candidate skills
+                (Python, OpenCV, Scikit-learn, LangChain, LangGraph, GenAI).
+                The pipeline operated under <strong>DRY-RUN safety mode</strong> — no external emails or
+                application submissions were dispatched without explicit user authorization.
+            </div>
+
+            <!-- Next Run Info -->
+            <div class="p-3 rounded-3 border border-primary-subtle d-flex justify-content-between align-items-center flex-wrap gap-3"
+                 style="background:rgba(59,130,246,0.07);">
+                <div>
+                    <h6 class="fw-bold text-primary mb-1"><i class="bi bi-clock-history me-1"></i>Next Scheduled Run</h6>
+                    <small class="text-secondary">Tomorrow at 09:00 AM IST via APScheduler</small>
+                </div>
+                <button class="btn btn-primary btn-sm px-3" onclick="triggerRunNow()">
+                    <i class="bi bi-play-fill me-1"></i> Trigger Run Now
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

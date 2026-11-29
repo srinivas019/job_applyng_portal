@@ -1,0 +1,101 @@
+{
+  "_comment": "Candidate profile for Mamidi Srinivas. Used by Node 04 (LLM Job Scoring) and Node 06 (Personalized Cold Email Generator).",
+
+  "personal": {
+    "name": "Mamidi Srinivas",
+    "headline": "Machine Learning Developer · GenAI · Computer Vision",
+    "email": "mamidisrinivas025@gmail.com",
+    "phone": "+91 9000695933",
+    "location": "Gollaprolu, Andhra Pradesh, India",
+    "linkedin": "https://linkedin.com/in/srinivas-mamidi",
+    "github": "https://github.com/srinivas019"
+  },
+
+  "profile_summary": "ML Developer with hands-on experience in Python, OpenCV, and Scikit-learn, building production-ready AI solutions including Computer Vision and NLP systems. Strong foundation in GenAI frameworks — LangChain, LangGraph, CrewAI — with practical knowledge of RAG pipelines and LLM integration. Seeking a role to apply and grow ML engineering skills in an impact-driven team.",
+
+  "education": [
+    {
+      "degree": "B.Tech in Computer Science and Engineering (AI & ML)",
+      "institution": "KIET College",
+      "period": "2023 – 2026",
+      "gpa": "7.21/10"
+    },
+    {
+      "degree": "Diploma in Engineering",
+      "institution": "KIET College",
+      "period": "2020 – 2023",
+      "gpa": "7.8/10"
+    },
+    {
+      "degree": "Class 10 (Secondary School Certificate)",
+      "institution": "SSC Board",
+      "period": "2016 – 2020",
+      "gpa": "7.8/10"
+    }
+  ],
+
+  "experience_level": "entry_level",
+  "years_of_experience": 1,
+
+  "work_experience": [
+    {
+      "role": "ML Developer",
+      "company": "Hackncrafts",
+      "period": "Dec 2026 – Present",
+      "description": "Built AI/ML solutions using Python, OpenCV, and Scikit-learn. Delivered Object Detection and Facial Emotion Detection systems from data preprocessing through model deployment. Collaborated cross-functionally to integrate ML models into production workflows and optimised accuracy through iterative testing and tuning."
+    }
+  ],
+
+  "technical_skills": {
+    "languages": ["Python", "Java", "SQL"],
+    "ml_libraries": ["Scikit-learn", "NumPy", "Pandas", "OpenCV"],
+    "genai_and_llms": ["LangChain", "LangGraph", "CrewAI", "RAG", "Prompt Engineering", "Google Gemini API"],
+    "frameworks_and_tools": ["FastAPI", "Flask", "Docker", "AWS", "MySQL", "SQLite", "Playwright", "BeautifulSoup"],
+    "vector_databases": ["Milvus", "Weaviate"],
+    "concepts": ["NLP", "Computer Vision", "Data Structures & Algorithms (DSA)", "Object-Oriented Programming (OOP)", "Agentic AI"]
+  },
+
+  "projects": [
+    {
+      "title": "Autonomous AI Job Application Agent",
+      "tech_stack": ["Python", "LangGraph", "Gemini Flash API", "Playwright", "SQLite", "Flask"],
+      "description": "Multi-agent autonomous job hunting platform orchestrating 9 LangGraph nodes for scraping, deduplication, Gemini-powered scoring, browser auto-apply, HR email discovery, personalized cold emailing, and Flask dashboard monitoring."
+    },
+    {
+      "title": "AI-Powered Resume Fraud Detection System",
+      "tech_stack": ["NLP", "Python", "Flask", "Machine Learning", "Scikit-learn"],
+      "description": "End-to-end fraud detection pipeline identifying fake credentials and misleading claims in candidate resumes with 94.2% detection accuracy. Delivered a Flask web app with real-time risk scoring and document processing."
+    },
+    {
+      "title": "Fake Currency Detection & Classification System",
+      "tech_stack": ["Computer Vision", "OpenCV", "Random Forest", "SVM"],
+      "description": "Counterfeit Indian currency detection system utilizing image processing and ML. Implemented and benchmarked Random Forest, Logistic Regression, and SVM classifiers across denominations with high accuracy."
+    }
+  ],
+
+  "certifications": [
+    "AICET – AIML Internship",
+    "Basics of Python – Infosys Springboard",
+    "Java Developer – Infosys Foundation",
+    "HTML Certification – SoloLearn"
+  ],
+
+  "target_roles": [
+    "Machine Learning Developer",
+    "Machine Learning Engineer",
+    "AI/ML Engineer",
+    "Generative AI Developer",
+    "AI Agent Developer",
+    "Computer Vision Engineer",
+    "NLP Engineer",
+    "Python Developer",
+    "Data Scientist",
+    "AI/ML Intern"
+  ],
+
+  "preferred_locations": ["Remote", "Hyderabad", "Bangalore", "Pune", "Chennai", "Visakhapatnam", "Vijayawada"],
+
+  "availability": "Immediately available",
+
+  "resume_pdf_path": "data/resumes/resume.pdf"
+}

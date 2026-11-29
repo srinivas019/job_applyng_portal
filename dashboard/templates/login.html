@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login — Autonomous AI Job Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #0f172a;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(14,165,233,0.08) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* Robot icon circle */
+        .brand-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(59,130,246,0.35);
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 8px 32px rgba(59,130,246,0.35); }
+            50% { box-shadow: 0 8px 48px rgba(139,92,246,0.5); }
+        }
+
+        .brand-title {
+            text-align: center;
+        }
+        .brand-title h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .brand-title p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* PIN entry label */
+        .pin-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* PIN boxes container */
+        .pin-boxes {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+        }
+
+        /* Individual PIN box */
+        .pin-box {
+            width: 60px;
+            height: 68px;
+            border: 2px solid #334155;
+            border-radius: 14px;
+            background: #1e293b;
+            color: #f1f5f9;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.2s ease;
+            caret-color: #3b82f6;
+            -moz-appearance: textfield;
+        }
+        .pin-box::-webkit-outer-spin-button,
+        .pin-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .pin-box:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.25);
+            background: #1a2744;
+        }
+
+        .pin-box.filled {
+            border-color: #3b82f6;
+            background: rgba(59,130,246,0.08);
+        }
+
+        .pin-box.error {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239,68,68,0.2) !important;
+            background: rgba(239,68,68,0.06) !important;
+        }
+
+        .pin-box.success {
+            border-color: #22c55e !important;
+            box-shadow: 0 0 0 3px rgba(34,197,94,0.25) !important;
+            background: rgba(34,197,94,0.06) !important;
+        }
+
+        /* Error message */
+        .error-msg {
+            font-size: 0.82rem;
+            color: #f87171;
+            text-align: center;
+            min-height: 1.2rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .error-msg.visible { opacity: 1; }
+
+        /* Shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 50%, 90% { transform: translateX(-6px); }
+            30%, 70% { transform: translateX(6px); }
+        }
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 32px;
+            height: 32px;
+            border: 3px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        .spinner.active { display: block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Footer */
+        .login-footer {
+            font-size: 0.72rem;
+            color: #475569;
+            text-align: center;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 400px) {
+            .pin-box {
+                width: 52px;
+                height: 60px;
+                font-size: 1.3rem;
+                border-radius: 12px;
+            }
+            .pin-boxes { gap: 10px; }
+            .brand-icon { width: 68px; height: 68px; font-size: 1.9rem; }
+            .brand-title h1 { font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Brand -->
+        <div class="brand-icon">
+            <i class="bi bi-robot"></i>
+        </div>
+        <div class="brand-title">
+            <h1>Autonomous AI Agent</h1>
+            <p>LangGraph Multi-Agent Job Pipeline</p>
+        </div>
+
+        <!-- PIN entry -->
+        <div class="pin-label">Enter 4-digit PIN to continue</div>
+
+        <form id="pinForm" method="POST" action="/login" autocomplete="off">
+            <div class="pin-boxes" id="pinBoxes">
+                <input class="pin-box" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" name="d1" id="d1" autofocus>
+                <input class="pin-box" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" name="d2" id="d2">
+                <input class="pin-box" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" name="d3" id="d3">
+                <input class="pin-box" type="tel" maxlength="1" inputmode="numeric" pattern="[0-9]" name="d4" id="d4">
+            </div>
+            <input type="hidden" name="pin" id="pinHidden">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+        </form>
+
+        <div class="error-msg" id="errorMsg">Incorrect PIN. Please try again.</div>
+        <div class="spinner" id="spinner"></div>
+
+        <div class="login-footer">
+            <i class="bi bi-shield-lock"></i> Secured Dashboard Access<br>
+            Mamidi Srinivas — B.Tech Final Year Project
+        </div>
+    </div>
+
+    <script>
+        const boxes = [
+            document.getElementById('d1'),
+            document.getElementById('d2'),
+            document.getElementById('d3'),
+            document.getElementById('d4'),
+        ];
+        const form = document.getElementById('pinForm');
+        const pinHidden = document.getElementById('pinHidden');
+        const errorMsg = document.getElementById('errorMsg');
+        const pinBoxes = document.getElementById('pinBoxes');
+        const spinner = document.getElementById('spinner');
+        let locked = false;
+
+        // Show error from server on page load (flash message)
+        {% if error %}
+        errorMsg.textContent = "{{ error }}";
+        errorMsg.classList.add('visible');
+        boxes.forEach(b => b.classList.add('error'));
+        setTimeout(() => {
+            errorMsg.classList.remove('visible');
+            boxes.forEach(b => b.classList.remove('error'));
+        }, 2500);
+        {% endif %}
+
+        boxes.forEach((box, i) => {
+            // On input — auto-advance
+            box.addEventListener('input', (e) => {
+                if (locked) return;
+                const val = e.target.value.replace(/\D/g, '');
+                box.value = val.slice(-1); // keep only last digit
+
+                if (box.value) {
+                    box.classList.add('filled');
+                    if (i < 3) {
+                        boxes[i + 1].focus();
+                    } else {
+                        // All 4 digits entered — auto-submit
+                        submitPin();
+                    }
+                } else {
+                    box.classList.remove('filled');
+                }
+            });
+
+            // Backspace — go back
+            box.addEventListener('keydown', (e) => {
+                if (locked) return;
+
+                if (e.key === 'Backspace') {
+                    if (!box.value && i > 0) {
+                        boxes[i - 1].value = '';
+                        boxes[i - 1].classList.remove('filled');
+                        boxes[i - 1].focus();
+                    } else {
+                        box.value = '';
+                        box.classList.remove('filled');
+                    }
+                }
+
+                // Block non-numeric
+                if (e.key.length === 1 && !/\d/.test(e.key)) {
+                    e.preventDefault();
+                }
+            });
+
+            // Select all on focus
+            box.addEventListener('focus', () => box.select());
+
+            // Paste support
+            box.addEventListener('paste', (e) => {
+                e.preventDefault();
+                if (locked) return;
+                const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4);
+                pasted.split('').forEach((ch, idx) => {
+                    if (boxes[idx]) {
+                        boxes[idx].value = ch;
+                        boxes[idx].classList.add('filled');
+                    }
+                });
+                if (pasted.length === 4) {
+                    submitPin();
+                } else if (pasted.length > 0) {
+                    boxes[Math.min(pasted.length, 3)].focus();
+                }
+            });
+        });
+
+        function submitPin() {
+            locked = true;
+            const pin = boxes.map(b => b.value).join('');
+            pinHidden.value = pin;
+
+            // Visual feedback
+            spinner.classList.add('active');
+            boxes.forEach(b => { b.disabled = true; });
+
+            // Small delay for UX
+            setTimeout(() => form.submit(), 400);
+        }
+
+        function resetBoxes() {
+            locked = false;
+            boxes.forEach(b => {
+                b.value = '';
+                b.disabled = false;
+                b.classList.remove('filled', 'error', 'success');
+            });
+            spinner.classList.remove('active');
+            boxes[0].focus();
+        }
+    </script>
+</body>
+</html>
