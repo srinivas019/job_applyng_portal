@@ -59,3 +59,4 @@ build/
 
 # --- Playwright Browser Downloads ---
 playwright/
+.playwright/

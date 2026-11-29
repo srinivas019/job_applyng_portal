@@ -80,6 +80,7 @@ class NaukriScraper(BaseScraper):
                     args=[
                         "--disable-blink-features=AutomationControlled",
                         "--no-sandbox",
+                        "--disable-dev-shm-usage",
                         "--headless=new",
                     ],
                 )

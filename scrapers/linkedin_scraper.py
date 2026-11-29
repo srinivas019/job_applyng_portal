@@ -66,7 +66,10 @@ class LinkedInScraper(BaseScraper):
         try:
             with sync_playwright() as p:
                 # Launch headless Chromium with standard desktop viewport
-                browser = p.chromium.launch(headless=True)
+                browser = p.chromium.launch(
+                    headless=True,
+                    args=["--no-sandbox", "--disable-dev-shm-usage"],
+                )
                 context = browser.new_context(
                     user_agent=cfg.USER_AGENT,
                     viewport={"width": 1280, "height": 800},

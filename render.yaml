@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: autonomous-ai-job-agent
+    runtime: python
+    buildCommand: bash build.sh
+    startCommand: gunicorn dashboard.app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: PLAYWRIGHT_BROWSERS_PATH
+        value: /opt/render/project/src/.playwright
+      - key: DRY_RUN
+        value: "true"

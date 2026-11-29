@@ -37,6 +37,12 @@ ENV_FILE = PROJECT_ROOT / ".env"
 # override=True means .env values override any system environment variables.
 load_dotenv(dotenv_path=ENV_FILE, override=True)
 
+# On cloud hosts (e.g. Render), Playwright browsers installed into .playwright/
+# during build are preserved at runtime if PLAYWRIGHT_BROWSERS_PATH points there.
+_LOCAL_PW_DIR = PROJECT_ROOT / ".playwright"
+if _LOCAL_PW_DIR.exists() and not os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(_LOCAL_PW_DIR)
+
 
 @dataclass
 class Config:
