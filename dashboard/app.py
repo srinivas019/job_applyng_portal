@@ -300,6 +300,80 @@ pipeline_state = {
     "last_run": None,
     "last_result": None,
 }
+_scheduler = None
+_scheduler_lock = threading.Lock()
+
+
+def _execute_pipeline(trigger_source: str = "manual") -> None:
+    """Runs the full 9-node LangGraph pipeline safely in a background thread."""
+    if pipeline_state["is_running"]:
+        log.warning("⏳ Pipeline already running — skipping %s trigger.", trigger_source)
+        return
+
+    log.info("🚀 Pipeline execution started (source: %s)", trigger_source)
+    pipeline_state["is_running"] = True
+    pipeline_state["last_run"] = datetime.now().isoformat()
+    try:
+        from agent.graph import job_agent_app
+        from agent.state import create_initial_state
+
+        initial_state = create_initial_state()
+        final_state = job_agent_app.invoke(initial_state)
+
+        summary = {
+            "scraped": final_state.get("total_scraped", 0),
+            "qualified": final_state.get("total_new", 0),
+            "applied": final_state.get("total_applied", 0),
+            "emailed": final_state.get("total_emailed", 0),
+            "drip": final_state.get("drip_emails_sent", 0),
+        }
+        pipeline_state["last_result"] = {"status": "success", "summary": summary}
+        log.info(
+            "✅ End-to-end LangGraph pipeline completed! Scraped: %d | Qualified: %d | Applied: %d | Emailed: %d | Drip: %d",
+            summary["scraped"],
+            summary["qualified"],
+            summary["applied"],
+            summary["emailed"],
+            summary["drip"],
+        )
+    except Exception as err:
+        log.error("❌ Pipeline execution error (%s): %s", trigger_source, err, exc_info=True)
+        pipeline_state["last_result"] = {"status": "error", "error": str(err)}
+    finally:
+        pipeline_state["is_running"] = False
+
+
+def _ensure_daily_scheduler() -> None:
+    """Starts the daily 9:00 AM IST APScheduler job inside the dashboard process."""
+    global _scheduler
+    with _scheduler_lock:
+        if _scheduler is not None:
+            return
+        try:
+            from apscheduler.schedulers.background import BackgroundScheduler
+            from apscheduler.triggers.cron import CronTrigger
+
+            time_parts = cfg.SCHEDULE_TIME.split(":")
+            hour = int(time_parts[0])
+            minute = int(time_parts[1]) if len(time_parts) > 1 else 0
+
+            scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
+            scheduler.add_job(
+                _execute_pipeline,
+                trigger=CronTrigger(hour=hour, minute=minute, timezone="Asia/Kolkata"),
+                args=["daily_9am_scheduler"],
+                id="dashboard_daily_job_hunter",
+                replace_existing=True,
+                misfire_grace_time=3600,
+            )
+            scheduler.start()
+            _scheduler = scheduler
+            log.info("⏰ Dashboard APScheduler active: Daily run at %02d:%02d IST", hour, minute)
+        except Exception as err:
+            log.warning("⚠️  Could not start dashboard APScheduler: %s", err)
+
+
+_ensure_daily_scheduler()
 
 
 @app.route("/api/status")
@@ -324,40 +398,7 @@ def api_run_now():
             "message": "Pipeline is already running in background! Please wait for it to complete."
         }), 409
 
-    def run_pipeline_thread():
-        log.info("🚀 Dashboard triggered on-demand pipeline execution (--run-now)")
-        pipeline_state["is_running"] = True
-        pipeline_state["last_run"] = datetime.now().isoformat()
-        try:
-            from agent.graph import job_agent_app
-            from agent.state import create_initial_state
-
-            initial_state = create_initial_state()
-            final_state = job_agent_app.invoke(initial_state)
-
-            summary = {
-                "scraped": final_state.get("total_scraped", 0),
-                "qualified": final_state.get("total_new", 0),
-                "applied": final_state.get("total_applied", 0),
-                "emailed": final_state.get("total_emailed", 0),
-                "drip": final_state.get("drip_emails_sent", 0),
-            }
-            pipeline_state["last_result"] = {"status": "success", "summary": summary}
-            log.info(
-                "✅ End-to-end LangGraph pipeline completed! Scraped: %d | Qualified: %d | Applied: %d | Emailed: %d | Drip: %d",
-                summary["scraped"],
-                summary["qualified"],
-                summary["applied"],
-                summary["emailed"],
-                summary["drip"],
-            )
-        except Exception as err:
-            log.error("❌ Run-now pipeline error: %s", err, exc_info=True)
-            pipeline_state["last_result"] = {"status": "error", "error": str(err)}
-        finally:
-            pipeline_state["is_running"] = False
-
-    thread = threading.Thread(target=run_pipeline_thread, daemon=True)
+    thread = threading.Thread(target=_execute_pipeline, args=("dashboard_run_now",), daemon=True)
     thread.start()
 
     return jsonify({

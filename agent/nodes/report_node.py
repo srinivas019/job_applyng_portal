@@ -21,6 +21,7 @@ from typing import Optional
 from agent.state import AgentState
 from config import cfg
 from logger import get_logger
+from tools.email_sender import EmailSender
 
 log = get_logger(__name__)
 
@@ -124,10 +125,32 @@ def report_node(state: AgentState) -> AgentState:
     state["report_html"] = html_content
 
     log.info("📊 [Report] Daily HTML summary report generated successfully (%d chars)", len(html_content))
-    if cfg.DRY_RUN:
-        log.info("🔵 [DRY-RUN] Daily HTML report prepared for %s (no SMTP sent)", cfg.CANDIDATE_EMAIL)
+
+    recipient = cfg.CANDIDATE_EMAIL or cfg.GMAIL_ADDRESS
+    if recipient:
+        sender = EmailSender()
+        run_date = date.today().strftime("%b %d, %Y")
+        subject = f"Autonomous AI Job Agent — Daily Report ({run_date})"
+        text_fallback = (
+            f"Daily Job Agent Summary ({run_date})\n"
+            f"Scraped: {state.get('total_scraped', 0)} | "
+            f"Qualified: {state.get('total_new', 0)} | "
+            f"Applied: {state.get('total_applied', 0)} | "
+            f"Emailed: {state.get('total_emailed', 0) + state.get('drip_emails_sent', 0)}"
+        )
+        sent = sender.send_email(
+            to_email=recipient,
+            subject=subject,
+            body_html=html_content,
+            body_text=text_fallback,
+            attach_resume=False,
+        )
+        if sent:
+            log.info("✅ [Report] Daily HTML report processed for %s", recipient)
+        else:
+            log.warning("⚠️  [Report] Failed to send Daily HTML report to %s", recipient)
     else:
-        log.info("🔴 [LIVE] Dispatching Daily HTML report to %s via SMTP...", cfg.CANDIDATE_EMAIL)
+        log.warning("⚠️  [Report] No CANDIDATE_EMAIL configured — skipping report email.")
 
     log.info("✅ Exiting Node 09: report — Pipeline complete!")
     return state
