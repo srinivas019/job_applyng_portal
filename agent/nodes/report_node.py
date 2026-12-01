@@ -15,6 +15,7 @@ Input:  AgentState
 Output: Updates AgentState['report_html']
 """
 
+import json
 from datetime import date
 from typing import Optional
 
@@ -127,6 +128,12 @@ def report_node(state: AgentState) -> AgentState:
     log.info("📊 [Report] Daily HTML summary report generated successfully (%d chars)", len(html_content))
 
     recipient = cfg.CANDIDATE_EMAIL or cfg.GMAIL_ADDRESS
+    if not recipient and cfg.PROFILE_PATH.exists():
+        try:
+            profile_data = json.loads(cfg.PROFILE_PATH.read_text(encoding="utf-8"))
+            recipient = profile_data.get("personal", {}).get("email", "")
+        except Exception:
+            recipient = ""
     if recipient:
         sender = EmailSender()
         run_date = date.today().strftime("%b %d, %Y")
